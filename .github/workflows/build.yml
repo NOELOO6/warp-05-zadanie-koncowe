@@ -12,8 +12,33 @@ on:
 env:
   DOTNET_VERSION: 10.0.x
   PROJECT_PATH: ./src/MyApp/MyApp.csproj
+  TEST_PROJECT_PATH: ./tests/MyApp.Tests/MyApp.Tests.csproj
 
 jobs:
+  format:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        shell: bash
+        run: |
+          dotnet restore "$PROJECT_PATH"
+          dotnet restore "$TEST_PROJECT_PATH"
+
+      - name: Check formatting
+        shell: bash
+        run: |
+          dotnet format "$PROJECT_PATH" --verify-no-changes
+          dotnet format "$TEST_PROJECT_PATH" --verify-no-changes
+
   build:
     runs-on: ubuntu-latest
 
